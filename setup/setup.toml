@@ -1,0 +1,127 @@
+# The experiment: which candidates are fitted, over which windows, and how their
+# forecasts are combined. Model parameters live in values.toml.
+
+[run]
+seed      = 42
+countries = ["Belgium", "Netherlands", "Italy"]
+
+# Each country's fit window opens where the unmitigated base model, seeded at `i₀`, reaches the
+# occupancy of its first reported day (pipeline/setup.jl, `train_start`).
+[data]
+reporting_share = 1e-5     # reporting counts from the day occupancy reaches 1 per 100k
+train_end   = 2020-12-31   # no forecast is scored past this day
+data_end    = 2021-02-01   # observations kept beyond train_end to close scoring windows
+
+# ---- candidates -------------------------------------------------------------
+# `free` lists the curve parameters this member fits. `R₀` is free in every
+# candidate and is not repeated. `category` is the chapter's grouping and is what
+# the category-level Shapley game plays over.
+
+[base_model]
+name  = "SIPHR"
+curve = "none"
+free  = []
+
+[[member]]
+name     = "Sine"
+curve    = "sine"
+category = "phenomenological"
+free     = ["p", "q"]
+
+[[member]]
+name     = "Stringency"
+curve    = "exogenous"
+signal   = "stringency"
+category = "exogenous"
+free     = ["A", "ψ", "τ_up", "τ_down"]
+
+[[member]]
+name     = "Mobility"
+curve    = "exogenous"
+signal   = "mobility"
+category = "exogenous"
+free     = ["A", "ψ", "τ_up", "τ_down"]
+
+[[member]]
+name     = "HospitalisationMemory"
+curve    = "memory"
+driver   = "H"
+category = "endogenous"
+free     = ["A", "σ", "τ_down"]
+
+[[member]]
+name     = "NormCompliance"
+curve    = "norm_compliance"
+driver   = "H"
+category = "endogenous"
+free     = ["A", "z_c", "τ_down"]
+
+[[member]]
+name     = "ComplianceFatigue"
+curve    = "compliance_fatigue"
+driver   = "H"
+category = "endogenous"
+free     = ["A", "σ", "τ_down", "r_F"]
+
+[[member]]
+name     = "FadingImitation"
+curve    = "fading_imitation"
+driver   = "H"
+category = "endogenous"
+free     = ["A", "χ", "η", "μ"]
+
+[[member]]
+name     = "FadingCompartmentalAwareness"
+curve    = "fading_awareness"
+driver   = "H"
+category = "endogenous"
+free     = ["γ", "A", "μ"]
+
+# ---- forecasting ------------------------------------------------------------
+[forecast]
+first_origin = 2020-03-19
+stride       = 14                # days between forecast origins
+horizons     = [14, 28]          # days ahead; the first one is the headline
+weight_window   = 5                 # days held back from the fit to learn the weights on
+noise_reps   = 100               # observation-noise replicates per posterior draw
+# The Forecast Hub's 23 quantiles (K = 11 intervals): the levels stacking and WIS use.
+quantiles    = [0.01, 0.025, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5,
+                0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.975, 0.99]
+intervals    = [0.5, 0.95]       # central intervals every band draws and every coverage checks
+
+# The headline rule. Every arm named here is also scored at every origin, so a
+# comparison costs a line rather than a branch.
+# One name per strategy, used verbatim as the CSV value, the file name and the figure column,
+# so a weighting is never two different strings in two different places.
+[weighting]
+rule = "stacking"     # the headline rule
+arms = ["uniform"]     # comparison arms
+
+# Each rule weights draws anchored on `anchor_days` observed days (0: draws as fitted).
+[weighting.stacking]   # member weights minimise the combined forecast's WIS on the weight window
+anchor_days = 1        # each draw rescaled to pass through the last observation
+
+[weighting.uniform]    # every member the same weight
+anchor_days = 1
+
+# ---- inference --------------------------------------------------------------
+[inference]
+ess_days             = 10    # effectively independent days: every likelihood carries w = min(1, ess_days/T)
+walker_pairs_per_dim = 1.25  # Emcee walkers = 2 * round(walker_pairs_per_dim * n_free)
+
+# ---- budget -----------------------------------------------------------------
+# How much compute each fit gets. These are the numbers the published results used.
+[budget]
+multistart = 32     # MAP starting points per model, per window; all drawn from the priors
+iterations = 2500
+warmup     = 1000
+draws      = 250
+
+# `--smoke` overrides the entries below. For proving the machinery runs, never for a result.
+[budget.smoke]
+stride      = 28
+max_origins = 4
+multistart  = 4
+iterations  = 100
+warmup      = 20
+draws       = 50

@@ -1,0 +1,19 @@
+# Julia
+scratch/
+/Manifest.toml
+/test/Manifest.toml
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+/docs/build/
+
+
+# Content-addressed caches, regenerable by the pipeline — never committed
+/results/
+data/*.csv
+
+/log/
+
+# Raw source datasets for data/generate (large, downloaded; see README)
+/data/generate/sources/
+/data/generate/Manifest.toml

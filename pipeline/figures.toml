@@ -1,0 +1,214 @@
+# One [[panel]] per file the thesis reads. Editing a figure's data means editing this file.
+#
+#   source     a name from SOURCES in export.jl (an unknown one is an error)
+#   countries  "all", or an explicit list
+#   columns    the columns to keep, IN ORDER — this is the schema the .tex reads
+#   layout     "long" = one file | "split" = one file per value of `split_by`, plus index.csv
+#   out        path under the export root; {country} is lowercase, {Country} verbatim
+#   idx        0-based, as pgfplots counts rows
+#
+# A panel whose stage has not run yet is skipped by name, never silently dropped.
+
+# The countries exported, in the order the skill tables list them: main text, then appendix.
+country_order = ["Belgium", "Sweden", "Peru", "Italy", "Netherlands", "Australia", "Canada",
+                 "Luxembourg", "Estonia", "France", "Portugal", "Israel"]
+
+# The order members are drawn in, top to bottom, where a figure positions them by row.
+member_order = ["Sine", "Stringency", "Mobility", "HospitalisationMemory", "FadingImitation",
+                "NormCompliance", "ComplianceFatigue", "FadingCompartmentalAwareness"]
+
+[publish]
+destination = "~/PhD/figures/data/ensemble"
+
+# ---- in sample: every candidate against the whole training window -----------
+[[panel]]
+id        = "insample_fits"
+source    = "insample.fits"
+countries = ["Belgium"]
+layout    = "split"
+split_by  = "model"
+columns   = ["date", "median", "q025", "q250", "q750", "q975",
+             "hosp_data", "red_lo", "red_median", "red_hi"]
+out       = "insample/fits"
+
+[[panel]]
+id        = "insample_metrics"
+source    = "insample.fit_metrics"
+countries = ["Belgium"]
+layout    = "long"
+columns   = ["model", "role", "wis", "coverage_50", "coverage_95",
+             "r0_median", "r0_q025", "r0_q975"]
+out       = "insample/fits/metrics.csv"
+
+# One file per weighting strategy, named by the strategy itself — the same string the CSVs,
+# the skill table and `setup.toml` all use.
+[[panel]]
+id        = "insample_pooled"
+source    = "insample.pooled"
+countries = ["Belgium"]
+layout    = "split"
+split_by  = "weighting"
+columns   = ["date", "median", "q025", "q250", "q750", "q975", "hosp_data"]
+out       = "insample/pooled"
+
+[[panel]]
+id        = "insample_pooled_metrics"
+source    = "insample.pooled_metrics"
+countries = ["Belgium"]
+layout    = "long"
+columns   = ["weighting", "wis", "coverage_50", "coverage_95"]
+out       = "insample/pooled/metrics.csv"
+
+# ---- rolling forecasts: one folder per country ------------------------------
+[[panel]]
+id        = "forecast_bands"
+source    = "rolling.bands"
+countries = "all"
+layout    = "split"
+split_by  = "origin"
+columns   = ["date", "median", "q025", "q250", "q750", "q975", "base_model_median", "naive_median"]
+out       = "forecast/{Country}/bands"
+
+[[panel]]
+id        = "forecast_ground_truth"
+source    = "rolling.ground_truth"
+countries = "all"
+layout    = "long"
+columns   = ["date", "hosp"]
+out       = "forecast/{Country}/ground_truth.csv"
+
+[[panel]]
+id        = "forecast_skill"
+source    = "rolling.skill"
+countries = "all"
+layout    = "long"
+columns   = ["origin", "rwis", "wis_naive"]
+out       = "forecast/{Country}/skill.csv"
+
+# Wide: the member columns ARE the schema the weight-stack macro reads, so a roster change
+# is a deliberate edit here rather than a silent one.
+[[panel]]
+id        = "forecast_weights"
+source    = "rolling.weights"
+countries = "all"
+layout    = "long"
+columns   = ["idx", "origin", "Sine", "Stringency", "Mobility", "HospitalisationMemory",
+             "FadingImitation", "NormCompliance", "ComplianceFatigue",
+             "FadingCompartmentalAwareness", "SIPHR"]
+out       = "forecast/{Country}/weights.csv"
+
+# Same shape as the weights on purpose: one macro draws both, and the two are then directly
+# comparable bar for bar. Shares are signed and can be negative.
+[[panel]]
+id        = "forecast_shapley"
+source    = "attribution.shares"
+countries = "all"
+layout    = "long"
+columns   = ["idx", "origin", "Sine", "Stringency", "Mobility", "HospitalisationMemory",
+             "FadingImitation", "NormCompliance", "ComplianceFatigue",
+             "FadingCompartmentalAwareness"]
+out       = "forecast/{Country}/shapley.csv"
+
+# The same shares at the longer horizon.
+[[panel]]
+id        = "forecast_shapley_long"
+source    = "attribution.shares_long"
+countries = "all"
+layout    = "long"
+columns   = ["idx", "origin", "Sine", "Stringency", "Mobility", "HospitalisationMemory",
+             "FadingImitation", "NormCompliance", "ComplianceFatigue",
+             "FadingCompartmentalAwareness"]
+out       = "forecast/{Country}/shapley_L28.csv"
+
+# ---- attribution: the hindsight limit and who was under-weighted ------------
+[[panel]]
+id        = "attribution_split"
+source    = "attribution.split"
+countries = "all"
+layout    = "long"
+columns   = ["origin", "wis_naive", "log_total", "log_limit", "log_selection",
+             "log_uniform", "log_base_model", "learned_beats_hindsight"]
+out       = "attribution/{Country}/error_split.csv"
+
+[[panel]]
+id        = "attribution_means"
+source    = "attribution.means"
+countries = "all"
+layout    = "long"
+columns   = ["idx", "player", "category", "phi_learned", "phi_hindsight", "gap_mean",
+             "gap_lo", "gap_hi", "n_origins"]
+out       = "attribution/{Country}/shapley_means.csv"
+
+# ---- the skill table --------------------------------------------------------
+[[panel]]
+id        = "table_skill"
+source    = "table.skill"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["country", "horizon", "n_origins", "wis_naive", "rwis_base_model",
+             "rwis_uniform", "rwis_stacking", "rwis_best_single", "rwis_hindsight",
+             "frac_beats_naive", "coverage_50", "coverage_95", "n_shapley_leaders",
+             "n_peak_pairs", "peak_cov50", "peak_cov95", "peak_turn",
+             "peak_cov50_naive", "peak_cov95_naive", "peak_turn_naive",
+             "peak_cov50_base_model", "peak_cov95_base_model", "peak_turn_base_model"]
+out       = "table_skill.csv"
+
+[[panel]]
+id        = "skill_origins"
+source    = "table.skill_origins"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["country", "horizon", "origin", "weighting", "rwis"]
+out       = "skill_origins.csv"
+
+# ---- peaks: every (observed peak, origin) pair, per arm ---------------------
+[[panel]]
+id        = "peaks"
+source    = "table.peaks"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["country", "horizon", "peak_date", "origin", "lead_days", "H", "arm",
+             "peak_q025", "peak_q250", "peak_q750", "peak_q975", "cov50", "cov95",
+             "median_argmax_day", "obs_argmax_day", "turn"]
+out       = "peaks.csv"
+
+# ---- phases: normalised Shapley shares per member and epidemic phase ---------
+[[panel]]
+id        = "phase_shares_short"
+source    = "table.phase_shares_short"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["member_idx", "member", "phase_idx", "phase", "share", "n_leads", "leader",
+             "n_origins", "n_countries"]
+out       = "phase_shares_L14.csv"
+
+[[panel]]
+id        = "phase_shares_long"
+source    = "table.phase_shares_long"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["member_idx", "member", "phase_idx", "phase", "share", "n_leads", "leader",
+             "n_origins", "n_countries"]
+out       = "phase_shares_L28.csv"
+
+[[panel]]
+id        = "phase_shares_hindsight_short"
+source    = "table.phase_shares_hindsight_short"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["member_idx", "member", "phase_idx", "phase", "share", "n_leads", "leader",
+             "n_origins", "n_countries"]
+out       = "phase_shares_hindsight_L14.csv"
+
+[[panel]]
+id        = "phase_shares_hindsight_long"
+source    = "table.phase_shares_hindsight_long"
+countries = ["Belgium"]     # cross-country file; the country argument is ignored
+layout    = "long"
+columns   = ["member_idx", "member", "phase_idx", "phase", "share", "n_leads", "leader",
+             "n_origins", "n_countries"]
+out       = "phase_shares_hindsight_L28.csv"
+
+# The countries `headline.csv` averages over where the text speaks of the main-text countries.
+[headline]
+main_text = ["Belgium", "Sweden", "Peru"]

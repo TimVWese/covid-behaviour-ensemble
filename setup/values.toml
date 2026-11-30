@@ -1,0 +1,55 @@
+# Every model parameter lives here. A parameter is either PINNED (`value`) or
+# FREE (`prior`) — there is no default anywhere else in the code, so an omission
+# is an error, not a fallback.
+#
+# A prior does three jobs: the Bayesian prior, the box the MAP multistart
+# optimises inside, and the distribution its starting points are drawn from.
+#
+#   prior         "Gamma" | "Beta" | "Normal" | "LogNormal"
+#   args          positional parameters, in the distribution's own order
+#   median, sigma the LogNormal spelling, so log(60) never appears as a literal
+#   lower, upper  truncation; omit to use the distribution's natural support
+#
+# Where each number comes from is recorded in docs/provenance.md.
+
+# ---- backbone ---------------------------------------------------------------
+# Shared by every candidate, including the base model. Only `R₀` is fitted; `β = R₀/δ`.
+[backbone]
+"R₀" = { prior = "Gamma", args = [6.25, 0.4], lower = 0.5, upper = 5.0 }   # mean 2.5, sd 1.0
+"δ"  = { value = 5.0 }    # infectious period, which without a latent stage is the generation interval
+"ω"  = { value = 6.0 }    # prehospital delay, from the end of infectiousness to admission
+"ϵ"  = { value = 11.0 }
+"h"  = { value = 0.025 }
+"i₀" = { value = 1e-6 }
+
+# ---- behavioural curve parameters -------------------------------------------
+# One prior per parameter NAME, shared by every member carrying that field.
+# Which of them a member actually frees is its `free` list in setup.toml.
+[curve]
+"A"      = { prior = "Beta",      args = [5.44, 1.75], lower = 0.0, upper = 0.95 }
+"χ"      = { prior = "Gamma",     args = [1.5, 1.0] }
+"z_c"    = { prior = "LogNormal", median = 20.0,  sigma = 0.7 }
+"p"      = { prior = "Normal",    args = [0.0, 0.5], lower = -5.0, upper = 5.0 }
+"q"      = { prior = "Normal",    args = [0.0, 0.5], lower = -5.0, upper = 5.0 }
+"σ"      = { prior = "Gamma",     args = [4.0, 0.3333333333333333] }
+# A rate (1/day), not a gain: `σ` scales a driver and is therefore interchangeable with
+# the driver reference, whereas `η` sets the timescale of the adoption dynamics and is not. The prior is
+# carried over from `σ` unchanged, and has not been re-derived for a rate.
+"η"      = { prior = "Gamma",     args = [4.0, 0.3333333333333333] }
+"ψ"      = { prior = "Beta",      args = [1.0, 5.0] }
+"γ"      = { prior = "LogNormal", median = 0.02,  sigma = 1.1, lower = 1e-4, upper = 2.0 }
+"μ"      = { prior = "LogNormal", median = 0.01,  sigma = 1.5, lower = 1e-5, upper = 1.0 }
+"r_F"    = { prior = "LogNormal", median = 0.003, sigma = 1.6, lower = 1e-6, upper = 1.0 }
+"τ_up"   = { prior = "LogNormal", median = 14.0,  sigma = 0.7, lower = 0.05, upper = 200.0 }
+"τ_down" = { prior = "LogNormal", median = 60.0,  sigma = 0.8, lower = 0.01, upper = 1000.0 }
+
+# ---- per-member exceptions --------------------------------------------------
+# A member that needs a different prior, or a fixed value, for a shared name.
+[override.NormCompliance]
+"σ" = { value = 10.0 }
+
+[override.ComplianceFatigue]
+"k_F" = { value = 1e-3 }
+
+[override.FadingCompartmentalAwareness]
+"ν" = { value = 1.0 }
