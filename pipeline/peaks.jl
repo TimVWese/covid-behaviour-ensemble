@@ -4,7 +4,7 @@
 #   julia --project=. -t auto pipeline/peaks.jl [--smoke] [Country ...]
 
 include(joinpath(@__DIR__, "attribute.jl"))
-using HierarchicalCovidBehaviour: quantiles_of
+using CovidBehaviourEnsemble: quantiles_of
 
 "Centred `width`-day mean; `NaN` where the window runs off either end."
 centred_mean(x, width) =

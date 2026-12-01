@@ -208,7 +208,3 @@ layout    = "long"
 columns   = ["member_idx", "member", "phase_idx", "phase", "share", "n_leads", "leader",
              "n_origins", "n_countries"]
 out       = "phase_shares_hindsight_L28.csv"
-
-# The countries `headline.csv` averages over where the text speaks of the main-text countries.
-[headline]
-main_text = ["Belgium", "Sweden", "Peru"]

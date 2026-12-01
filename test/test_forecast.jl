@@ -1,5 +1,5 @@
 @testitem "interval and weighted interval scores match hand computation" begin
-    using HierarchicalCovidBehaviour: interval_score, wis
+    using CovidBehaviourEnsemble: interval_score, wis
 
     # Inside the interval, only the width is paid for.
     @test interval_score(5.0, 2.0, 8.0, 0.1) ≈ 6.0
@@ -18,7 +18,7 @@
 end
 
 @testitem "weighted quantiles reduce to the ordinary ones under equal weights" begin
-    using HierarchicalCovidBehaviour: quantiles_of
+    using CovidBehaviourEnsemble: quantiles_of
 
     v = [1.0, 2.0, 3.0, 4.0]
     at = quantiles_of(v, fill(0.25, 4))
@@ -36,7 +36,7 @@ end
 end
 
 @testitem "coverage counts the days the band actually contains" begin
-    using HierarchicalCovidBehaviour: coverage
+    using CovidBehaviourEnsemble: coverage
 
     pool = repeat([0.0 10.0], 4, 1)        # 4 days, two draws spanning 0..10
     weights = [0.5, 0.5]
@@ -46,7 +46,7 @@ end
 end
 
 @testitem "observation noise widens a band without moving it" begin
-    using HierarchicalCovidBehaviour: add_noise, band
+    using CovidBehaviourEnsemble: add_noise, band
     using StableRNGs, Statistics
 
     pool = fill(100.0, 30, 40)
@@ -63,7 +63,7 @@ end
 end
 
 @testitem "equal weights give every member the same share, whatever its draw count" begin
-    using HierarchicalCovidBehaviour: UniformWeights, member_weights
+    using CovidBehaviourEnsemble: UniformWeights, member_weights
 
     pools = [fill(1.0, 5, 10), fill(2.0, 5, 40)]
     weights = member_weights(UniformWeights(anchor_days = 0), pools, fill(1.0, 5), [0.25, 0.75])
@@ -72,7 +72,7 @@ end
 end
 
 @testitem "stacking concentrates on the member that fits, and never scores worse than equal" begin
-    using HierarchicalCovidBehaviour: Stacking, UniformWeights, member_weights, mean_wis
+    using CovidBehaviourEnsemble: Stacking, UniformWeights, member_weights, mean_wis
     using StableRNGs, Random
     levels = [0.025, 0.05, 0.25, 0.75, 0.95, 0.975]
     observed = fill(100.0, 6)
@@ -91,7 +91,7 @@ end
 end
 
 @testitem "anchoring sets each draw's level from the days up to the anchor, keeping its shape" begin
-    using HierarchicalCovidBehaviour: anchor
+    using CovidBehaviourEnsemble: anchor
 
     observed = [10.0, 20.0, 30.0, 40.0, 1000.0]
     pool = [1.0 2.0; 2.0 4.0; 3.0 6.0; 4.0 8.0; 5.0 10.0]
@@ -107,7 +107,7 @@ end
 end
 
 @testitem "the naive walk keeps its median on the anchor and stays nonnegative" begin
-    using HierarchicalCovidBehaviour: random_walk
+    using CovidBehaviourEnsemble: random_walk
     using StableRNGs, Statistics
 
     history = [100.0, 104.0, 99.0, 103.0, 101.0, 105.0]

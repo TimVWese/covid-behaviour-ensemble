@@ -1,13 +1,13 @@
 # The experiment. Every number here is read from `setup/*.toml`
 
-using HierarchicalCovidBehaviour
-using HierarchicalCovidBehaviour: driver_index, quantile_column, band_frame, add_reduction!,
-                                  country_name,
-                                  reduction_band, within_weights, mixture, combine,
-                                  opening_mixture, members_in, mask_of,
-                                  normalised_shares, n_free, free_names, normalise, share,
-                                  BOOTSTRAP_DRAWS, BOOTSTRAP_LEVEL, START_DATE, simulator,
-                                  distributions
+using CovidBehaviourEnsemble
+using CovidBehaviourEnsemble: driver_index, quantile_column, band_frame, add_reduction!,
+                              country_name,
+                              reduction_band, within_weights, mixture, combine,
+                              opening_mixture, members_in, mask_of,
+                              normalised_shares, n_free, free_names, normalise, share,
+                              BOOTSTRAP_DRAWS, BOOTSTRAP_LEVEL, START_DATE, simulator,
+                              distributions
 using Dates, DataFrames, CSV, TOML
 using Statistics: mean, median
 using Distributions: Gamma, Beta, Normal, LogNormal, truncated

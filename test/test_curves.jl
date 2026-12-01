@@ -1,8 +1,8 @@
 @testitem "each behavioural family matches the response law it documents" begin
     using Dates
     const END = Date(2020, 12, 31)
-    using HierarchicalCovidBehaviour: behaviour, expsat, logistic, adoption, prevalence,
-                                      driver_index, driver_ref, LIVE_STATES
+    using CovidBehaviourEnsemble: behaviour, expsat, logistic, adoption, prevalence,
+                                  driver_index, driver_ref, LIVE_STATES
     toy(curve, driver) = Member(name = "T", curve = curve, driver = [driver_index(driver)],
                                 signal = nothing, category = "test",
                                 fixed = (h = 0.025, ϵ = 10.0, δ = 2.5), priors = NamedTuple())
@@ -33,7 +33,7 @@ end
 @testitem "compliance fatigue carries two states and damps its own reduction" begin
     using Dates
     const END = Date(2020, 12, 31)
-    using HierarchicalCovidBehaviour: behaviour, expsat, driver_index
+    using CovidBehaviourEnsemble: behaviour, expsat, driver_index
 
     m = Member(name = "T", curve = :compliance_fatigue, driver = [driver_index(:H)],
                signal = nothing, category = "test", fixed = (h = 0.025, ϵ = 10.0, δ = 2.5),
@@ -55,7 +55,7 @@ end
 @testitem "awareness moves people rather than scaling transmission" begin
     using Dates
     const END = Date(2020, 12, 31)
-    using HierarchicalCovidBehaviour: behaviour, driver_index
+    using CovidBehaviourEnsemble: behaviour, driver_index
 
     m = Member(name = "T", curve = :fading_awareness, driver = [driver_index(:H)],
                signal = nothing, category = "test", fixed = (h = 0.025, ϵ = 10.0, δ = 2.5),
@@ -73,7 +73,7 @@ end
 end
 
 @testitem "the signal-driven family tracks its country's own series" begin
-    using HierarchicalCovidBehaviour: behaviour, daily_signal, deadzone, date_to_t
+    using CovidBehaviourEnsemble: behaviour, daily_signal, deadzone, date_to_t
     using Dates
 
     const END = Date(2020, 12, 31)
@@ -103,7 +103,7 @@ end
 @testitem "the base model has no behaviour at all" begin
     using Dates
     const END = Date(2020, 12, 31)
-    using HierarchicalCovidBehaviour: behaviour
+    using CovidBehaviourEnsemble: behaviour
 
     m = Member(name = "SEIHR", curve = :none, driver = Int[], signal = nothing,
                category = "base model", fixed = NamedTuple(), priors = NamedTuple())

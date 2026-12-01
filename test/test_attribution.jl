@@ -1,5 +1,5 @@
 @testitem "Shapley values decompose the total exactly" begin
-    using HierarchicalCovidBehaviour: shapley, coalitions, members_in, mask_of
+    using CovidBehaviourEnsemble: shapley, coalitions, members_in, mask_of
 
     @test coalitions(3) == 0:7 |> collect
     @test members_in(0b101, 3) == [1, 3]
@@ -18,8 +18,8 @@
 end
 
 @testitem "hindsight weights are a ceiling on the learned ones" begin
-    using HierarchicalCovidBehaviour: Stacking, member_weights, optimum_on_window, mean_wis,
-                                      normalise
+    using CovidBehaviourEnsemble: Stacking, member_weights, optimum_on_window, mean_wis,
+                                  normalise
     using StableRNGs
 
     levels = [0.025, 0.05, 0.25, 0.75, 0.95, 0.975]

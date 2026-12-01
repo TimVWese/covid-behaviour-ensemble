@@ -1,5 +1,5 @@
 @testitem "the epidemic conserves people and seeds only the infectious compartment" begin
-    using HierarchicalCovidBehaviour: initial_state, STATE_INDEX
+    using CovidBehaviourEnsemble: initial_state, STATE_INDEX
     m = Member(name = "SIPHR", curve = :none, driver = Int[], signal = nothing,
                category = "base model",
                fixed = (δ = 2.0, ω = 6.0, ϵ = 11.4, h = 0.02,
@@ -14,7 +14,7 @@
 end
 
 @testitem "run the base model forward: people are conserved and the wave is unimodal" begin
-    using HierarchicalCovidBehaviour: epidemic, initial_state, ode_parameters, STATE_INDEX
+    using CovidBehaviourEnsemble: epidemic, initial_state, ode_parameters, STATE_INDEX
     using DifferentialEquations, SciMLBase, Distributions, Dates
 
     m = Member(name = "SIPHR", curve = :none, driver = Int[], signal = nothing,
@@ -36,7 +36,7 @@ end
 
 @testitem "every roster member simulates and differentiates" begin
     include(joinpath(@__DIR__, "..", "pipeline", "setup.jl"))
-    using HierarchicalCovidBehaviour: simulator, reduction_simulator, sample_start, loglik
+    using CovidBehaviourEnsemble: simulator, reduction_simulator, sample_start, loglik
     using ForwardDiff, StableRNGs
 
     dates = Date(2020, 3, 1):Day(1):Date(2020, 4, 30)
@@ -61,7 +61,7 @@ end
 
 @testitem "an impossible parameter vector is a value to test, not an exception" begin
     include(joinpath(@__DIR__, "..", "pipeline", "setup.jl"))
-    using HierarchicalCovidBehaviour: simulator
+    using CovidBehaviourEnsemble: simulator
 
     dates = Date(2020, 3, 1):Day(1):Date(2020, 4, 30)
     (; population) = observations("Belgium", dates)

@@ -4,7 +4,7 @@
 #   julia --project=. pipeline/forecast.jl [--smoke] [Country ...]
 
 include(joinpath(@__DIR__, "setup.jl"))
-using HierarchicalCovidBehaviour: parameter_draws, REDUCTION_BAND
+using CovidBehaviourEnsemble: parameter_draws, REDUCTION_BAND
 using Statistics: quantile
 
 load(m, country, window) = load_fit(m, country, window;

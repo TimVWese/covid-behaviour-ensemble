@@ -1,5 +1,5 @@
 @testitem "a Member keeps its fitted parameters in θ order" begin
-    using HierarchicalCovidBehaviour: parameters, free_names, n_free, bounds, logprior
+    using CovidBehaviourEnsemble: parameters, free_names, n_free, bounds, logprior
     using Distributions
 
     m = Member(name = "Toy", curve = :none, driver = Int[], signal = nothing,
@@ -18,7 +18,7 @@
 end
 
 @testitem "sample_start draws inside the open box" begin
-    using HierarchicalCovidBehaviour: sample_start, bounds, open_clamp
+    using CovidBehaviourEnsemble: sample_start, bounds, open_clamp
     using Distributions, StableRNGs
 
     m = Member(name = "Toy", curve = :none, driver = Int[], signal = nothing, category = "test",
@@ -37,7 +37,7 @@ end
 end
 
 @testitem "rates, β among them, follow from the durations they are written as" begin
-    using HierarchicalCovidBehaviour: rates
+    using CovidBehaviourEnsemble: rates
 
     p = (δ = 2.0, ω = 4.0, ϵ = 10.0, h = 0.02, R₀ = 2.5)
     r = rates(p)
@@ -49,7 +49,7 @@ end
 end
 
 @testitem "driver indices name the compartment they point at" begin
-    using HierarchicalCovidBehaviour: driver_index, driver_symbol, driver_ref, REF_I
+    using CovidBehaviourEnsemble: driver_index, driver_symbol, driver_ref, REF_I
 
     @test driver_index(:H) == 5
     @test driver_symbol(2) == :I
