@@ -1,6 +1,6 @@
 @testitem "the roster is exactly what setup.toml declares" begin
     include(joinpath(@__DIR__, "..", "pipeline", "setup.jl"))
-    using HierarchicalCovidBehaviour: free_names
+    using CovidBehaviourEnsemble: free_names
 
     names = [m.name for m in candidates("Belgium")]
     @test names == ["Sine", "Stringency", "Mobility", "HospitalisationMemory",
@@ -49,7 +49,7 @@ end
     using Statistics: std
 
     @test base_model("Netherlands").fixed == base_model("Belgium").fixed == base_model("Italy").fixed
-    R₀ = only(HierarchicalCovidBehaviour.distributions(base_model("Belgium")))
+    R₀ = only(CovidBehaviourEnsemble.distributions(base_model("Belgium")))
     @test mean(R₀.untruncated) ≈ 2.5
     @test std(R₀.untruncated) ≈ 1.0
     @test (minimum(R₀), maximum(R₀)) == (0.5, 5.0)

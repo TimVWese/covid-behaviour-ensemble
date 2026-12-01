@@ -1,4 +1,4 @@
-# HierarchicalCovidBehaviour
+# CovidBehaviourEnsemble
 
 Code companion to the behavioural-ensemble chapter. It fits a roster of behavioural SIPHR
 variants to national hospital occupancy, combines their forecasts, scores the combination,

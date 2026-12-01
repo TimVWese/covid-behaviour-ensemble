@@ -1,5 +1,5 @@
 @testitem "one likelihood, used the same way everywhere" begin
-    using HierarchicalCovidBehaviour: loglik, likelihood_weight, NOISE_FLOOR
+    using CovidBehaviourEnsemble: loglik, likelihood_weight, NOISE_FLOOR
     using Distributions
 
     predicted, observed = [10.0, 20.0], [12.0, 18.0]
@@ -16,7 +16,7 @@
 end
 
 @testitem "the sampled target is the prior plus a tempered likelihood" begin
-    using HierarchicalCovidBehaviour: log_density, logprior, loglik
+    using CovidBehaviourEnsemble: log_density, logprior, loglik
     using Distributions
 
     m = Member(name = "T", curve = :none, driver = Int[], signal = nothing, category = "test",
@@ -35,7 +35,7 @@ end
 end
 
 @testitem "the multistart returns the deepest maximum, and walkers start around it" begin
-    using HierarchicalCovidBehaviour: best_mode, seed_walkers
+    using CovidBehaviourEnsemble: best_mode, seed_walkers
     using Distributions, StableRNGs
 
     m = Member(name = "T", curve = :none, driver = Int[], signal = nothing, category = "test",
@@ -53,7 +53,7 @@ end
 
 @testitem "the cache key moves when, and only when, the answer would" begin
     include(joinpath(@__DIR__, "..", "pipeline", "setup.jl"))
-    using HierarchicalCovidBehaviour: cache_path, source_digest
+    using CovidBehaviourEnsemble: cache_path, source_digest
     using Distributions
 
     dates = Date(2020, 3, 1):Day(1):Date(2020, 5, 1)

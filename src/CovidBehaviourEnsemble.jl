@@ -1,4 +1,4 @@
-module HierarchicalCovidBehaviour
+module CovidBehaviourEnsemble
 
 using Base: @kwdef
 using Dates

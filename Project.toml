@@ -1,4 +1,4 @@
-name = "HierarchicalCovidBehaviour"
+name = "CovidBehaviourEnsemble"
 uuid = "5ffac17c-59b7-439a-88dc-4a5e7d625d9e"
 version = "0.1.0"
 authors = ["Tim <tim.vanwesemael@ugent.be>"]
