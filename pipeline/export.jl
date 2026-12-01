@@ -234,8 +234,6 @@ function phase_shares(horizon, φ = :learned; digits = 4)
     return DataFrame(rows)
 end
 
-include(joinpath(@__DIR__, "headline.jl"))
-
 const SOURCES = Dict(
     "insample.fits" => insample_fits,
     "insample.fit_metrics" => country -> have("insample", country, "fits/metrics.csv") ?
@@ -337,7 +335,6 @@ if abspath(PROGRAM_FILE) == @__FILE__
     rm(root; recursive = true, force = true)
     mkpath(root)
     skipped = export_figures(root)
-    CSV.write(joinpath(root, "headline.csv"), headline_table())
     write_provenance(root, skipped)
     println("exported to ", root)
     isempty(skipped) || println("skipped: ", join(skipped, ", "))

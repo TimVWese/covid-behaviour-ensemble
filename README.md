@@ -13,7 +13,7 @@ julia --project=. pipeline/infer.jl                  # fit everything
 julia --project=. pipeline/forecast.jl               # score it
 julia --project=. -t auto pipeline/attribute.jl      # explain it
 julia --project=. -t auto pipeline/peaks.jl          # peak height/turn
-julia --project=. pipeline/export.jl                 # figure data and headline.csv
+julia --project=. pipeline/export.jl                 # figure data
 julia --project=. pipeline/export.jl --publish       # mirror into the thesis tree
 julia --project=. -e 'using Pkg; Pkg.test()'         # tests
 ```
